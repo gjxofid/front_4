@@ -14,10 +14,11 @@ interface Props {
   /** low-profile keycaps: flatter skirt */
   lowProfile?: boolean;
   label: string;
+  decorative?: boolean;
   className?: string;
 }
 
-export function KeyboardSvg({ layout, keycap, housing, lowProfile = false, label, className }: Props) {
+export function KeyboardSvg({ layout, keycap, housing, lowProfile = false, label, decorative = false, className }: Props) {
   const rows = LAYOUT_ROWS[layout];
   const size = layoutSize(rows);
   const pad = housing ? PAD : 0.15;
@@ -74,8 +75,12 @@ export function KeyboardSvg({ layout, keycap, housing, lowProfile = false, label
   });
 
   return (
-    <svg viewBox={`0 0 ${w} ${h + 12}`} role="img" aria-label={label} className={className}>
-      <title>{label}</title>
+    <svg
+      viewBox={`0 0 ${w} ${h + 12}`}
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
+      className={className}
+    >
+      {!decorative && <title>{label}</title>}
       {housing && (
         <>
           {/* shadow on the desk */}

@@ -1,20 +1,25 @@
 import type { Metadata } from "next";
-import { ProductCard } from "@/components/product/ProductCard";
-import { PRODUCTS } from "@/data/products";
+import { Suspense } from "react";
+import { Catalog, CatalogSkeleton } from "@/components/catalog/Catalog";
+import { parseQuery } from "@/lib/catalog-query";
 
-export const metadata: Metadata = { title: "전체 상품" };
+export const metadata: Metadata = {
+  title: "전체 상품",
+  description: "키보드, 키캡, 데스크 매트, 액세서리를 카테고리·검색·정렬로 찾아보세요.",
+};
 
-// Prototype list: filters, sorting, search and pagination come in the next step.
-export default function ProductsPage() {
+// The heading is prerendered; the list depends on the URL, so it streams in behind a skeleton.
+export default function ProductsPage({ searchParams }: PageProps<"/products">) {
   return (
     <>
-      <h1 className="text-[28px] font-bold tracking-tight">전체 상품</h1>
-      <p className="mt-1 text-muted">필터·정렬·검색은 다음 단계에서 추가합니다.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {PRODUCTS.map((p) => (
-          <ProductCard key={p.slug} product={p} />
-        ))}
-      </div>
+      <h1 className="mb-6 text-[28px] font-bold tracking-tight">전체 상품</h1>
+      <Suspense fallback={<CatalogSkeleton />}>
+        <CatalogFromUrl searchParams={searchParams} />
+      </Suspense>
     </>
   );
+}
+
+async function CatalogFromUrl({ searchParams }: { searchParams: PageProps<"/products">["searchParams"] }) {
+  return <Catalog query={parseQuery(await searchParams)} />;
 }

@@ -72,7 +72,7 @@ export function CartDrawer() {
                 return (
                   <li key={l.key} className="flex gap-4 py-4">
                     <div className="grid h-20 w-24 shrink-0 place-items-center rounded-xl bg-surface-2 p-2">
-                      <ProductPreview product={p} selection={l.selection} className="w-full" />
+                      <ProductPreview decorative product={p} selection={l.selection} className="w-full" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium leading-snug">{p.name}</p>
