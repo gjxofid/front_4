@@ -98,3 +98,20 @@ export function describeSelection(product: Product, selection: Selection): strin
     .map((c) => c.label)
     .join(" · ");
 }
+
+/**
+ * Lowest price a shopper can actually pay: base + the cheapest in-stock choice of each group.
+ * Shown as "…원부터" on cards and used for price sorting.
+ */
+export function startingPrice(product: Product): number {
+  return product.optionGroups.reduce((sum, g) => {
+    const available = g.choices.filter((c) => c.stock === undefined || c.stock > 0);
+    const pool = available.length > 0 ? available : g.choices;
+    return sum + Math.min(...pool.map((c) => c.priceDelta));
+  }, product.basePrice);
+}
+
+/** True when options change the price, so the card says "…부터". */
+export function hasPriceRange(product: Product): boolean {
+  return product.optionGroups.some((g) => new Set(g.choices.map((c) => c.priceDelta)).size > 1);
+}

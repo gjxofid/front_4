@@ -206,6 +206,185 @@ export const PRODUCTS: Product[] = [
       { label: "마감", value: "오일 마감" },
     ],
   },
+  {
+    slug: "tg-pro",
+    name: "TG-Pro 텐키리스",
+    category: "keyboard",
+    tagline: "편집키가 따로 있는 묵직한 풀 알루미늄 텐키리스",
+    description: "두꺼운 알루미늄 하우징과 황동 보강판으로 낮고 단단한 타건음을 냅니다. 배열은 텐키리스 하나입니다.",
+    basePrice: 259000,
+    stock: 0,
+    preview: "keyboard",
+    optionGroups: [
+      {
+        id: "layout",
+        label: "배열",
+        choices: [{ id: "tkl", label: "텐키리스", note: "87키", priceDelta: 0, layout: "tkl" }],
+      },
+      switchGroup,
+      keycapGroup,
+      housingGroup,
+    ],
+    specs: [
+      { label: "마운트", value: "탑 마운트" },
+      { label: "보강판", value: "황동" },
+      { label: "기판", value: "핫스왑(5핀), USB-C 유선" },
+      { label: "무게", value: "약 2.3kg" },
+    ],
+  },
+  {
+    slug: "abs-keycap-set",
+    name: "ABS 이중사출 키캡 세트",
+    category: "keycaps",
+    tagline: "매끈한 촉감과 선명한 각인, 쓸수록 은은하게 반짝이는 ABS",
+    description: "이중사출로 각인이 지워지지 않는 ABS 키캡입니다. 65%·75%·텐키리스 배열을 모두 덮습니다.",
+    basePrice: 49000,
+    stock: 0,
+    preview: "keycaps",
+    optionGroups: [
+      {
+        id: "keycap",
+        label: "색상",
+        choices: [
+          {
+            id: "navy-sky",
+            label: "네이비 스카이",
+            note: "네이비 바탕, 하늘색 포인트",
+            priceDelta: 0,
+            stock: 20,
+            swatch: { base: "#2b3a55", mod: "#22304a", accent: "#8ec5e8", legend: "#f1f3f6" },
+          },
+          {
+            id: "beige-brown",
+            label: "베이지 브라운",
+            note: "레트로 사무기기 느낌",
+            priceDelta: 0,
+            stock: 3,
+            swatch: { base: "#e6dcc8", mod: "#a58e6f", accent: "#7a5a3c", legend: "#3a2f24" },
+          },
+        ],
+      },
+    ],
+    specs: [
+      { label: "재질", value: "ABS" },
+      { label: "프로파일", value: "체리 프로파일" },
+      { label: "키 수", value: "129키" },
+    ],
+  },
+  {
+    slug: "leather-deskmat",
+    name: "비건 레더 데스크 매트",
+    category: "deskmat",
+    tagline: "물기를 닦아내기 쉬운 매끈한 양면 매트",
+    description: "앞뒤 색이 다른 양면 PU 매트입니다. 커피를 쏟아도 닦아내면 됩니다.",
+    basePrice: 29000,
+    stock: 0,
+    preview: "deskmat",
+    optionGroups: [
+      {
+        id: "size",
+        label: "크기",
+        choices: [
+          { id: "m", label: "M · 600×300mm", priceDelta: 0 },
+          { id: "l", label: "L · 900×400mm", priceDelta: 8000 },
+        ],
+      },
+      {
+        id: "color",
+        label: "색상",
+        choices: [
+          { id: "black-gray", label: "블랙 / 그레이", priceDelta: 0, stock: 40, swatch: { base: "#232427", legend: "#232427" } },
+          { id: "sand-white", label: "샌드 / 화이트", priceDelta: 0, stock: 22, swatch: { base: "#d7c6a5", legend: "#d7c6a5" } },
+        ],
+      },
+    ],
+    specs: [
+      { label: "재질", value: "PU (양면)" },
+      { label: "두께", value: "2mm" },
+    ],
+  },
+  {
+    slug: "cloth-mousepad",
+    name: "패브릭 마우스 패드",
+    category: "deskmat",
+    tagline: "마우스만 올려 두는 작은 패브릭 패드",
+    description: "부드러운 직물 표면과 미끄럼 방지 고무 바닥입니다.",
+    basePrice: 15000,
+    stock: 0,
+    preview: "deskmat",
+    optionGroups: [
+      {
+        id: "color",
+        label: "색상",
+        choices: [
+          { id: "graphite", label: "그래파이트", priceDelta: 0, stock: 60, swatch: { base: "#3c3e43", legend: "#55585e" } },
+          { id: "clay", label: "클레이", priceDelta: 0, stock: 30, swatch: { base: "#c2410c", legend: "#e3916a" } },
+        ],
+      },
+    ],
+    specs: [
+      { label: "크기", value: "300×250mm" },
+      { label: "두께", value: "3mm" },
+    ],
+  },
+  {
+    slug: "fabric-wrist-rest",
+    name: "메모리폼 손목 받침대",
+    category: "accessory",
+    tagline: "푹신하게 손목을 받쳐 주는 패브릭 쿠션",
+    description: "메모리폼을 패브릭으로 감싼 손목 받침대입니다. 키보드 배열에 맞는 길이를 고르세요.",
+    basePrice: 25000,
+    stock: 0,
+    preview: "wristrest",
+    optionGroups: [
+      {
+        id: "length",
+        label: "길이",
+        choices: [
+          { id: "65", label: "65%용 · 320mm", priceDelta: 0, layout: "65" },
+          { id: "75", label: "75%용 · 340mm", priceDelta: 0, layout: "75" },
+          { id: "tkl", label: "텐키리스용 · 365mm", priceDelta: 3000, layout: "tkl" },
+        ],
+      },
+      {
+        id: "color",
+        label: "색상",
+        choices: [
+          { id: "charcoal", label: "차콜", priceDelta: 0, stock: 35, swatch: { base: "#3d3e42", legend: "#2b2c2f" } },
+          { id: "oat", label: "오트", priceDelta: 0, stock: 12, swatch: { base: "#ddd3c1", legend: "#c4b79f" } },
+        ],
+      },
+    ],
+    specs: [
+      { label: "재질", value: "메모리폼, 폴리에스터 패브릭" },
+      { label: "높이", value: "20mm" },
+    ],
+  },
+  {
+    slug: "coiled-cable",
+    name: "코일 USB-C 케이블",
+    category: "accessory",
+    tagline: "책상 위를 깔끔하게, 탈착식 커넥터 코일 케이블",
+    description: "키보드 쪽에 코일을 둔 1.5m USB-C 케이블입니다. 중간 커넥터로 분리할 수 있습니다.",
+    basePrice: 32000,
+    stock: 0,
+    preview: "cable",
+    optionGroups: [
+      {
+        id: "color",
+        label: "색상",
+        choices: [
+          { id: "orange", label: "오렌지", priceDelta: 0, stock: 18, swatch: { base: "#d9541a", legend: "#9a3a10" } },
+          { id: "white", label: "화이트", priceDelta: 0, stock: 25, swatch: { base: "#ecebe7", legend: "#b9b8b3" } },
+          { id: "black", label: "블랙", priceDelta: 0, stock: 0, swatch: { base: "#2a2b2e", legend: "#121214" } },
+        ],
+      },
+    ],
+    specs: [
+      { label: "길이", value: "1.5m (코일 포함)" },
+      { label: "단자", value: "USB-A → USB-C" },
+    ],
+  },
 ];
 
 export function getProduct(slug: string): Product | undefined {

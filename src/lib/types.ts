@@ -1,7 +1,14 @@
 export type Category = "keyboard" | "keycaps" | "deskmat" | "accessory";
 
+export const CATEGORY_LABELS: Record<Category, string> = {
+  keyboard: "키보드",
+  keycaps: "키캡",
+  deskmat: "데스크 매트",
+  accessory: "액세서리",
+};
+
 /** What the product preview draws. Each kind reads the choices it needs from the selection. */
-export type PreviewKind = "keyboard" | "keycaps" | "deskmat" | "wristrest";
+export type PreviewKind = "keyboard" | "keycaps" | "deskmat" | "wristrest" | "cable";
 
 export type KeyboardLayout = "65" | "75" | "tkl";
 
