@@ -113,10 +113,11 @@ function Pagination({ query, page, pageCount }: { query: CatalogQuery; page: num
             <Link
               href={queryHref(query, { page: n })}
               aria-current={n === page ? "page" : undefined}
-              aria-label={`${n}페이지`}
               className={`tabular ${cell} ${n === page ? "bg-fg text-white" : "hover:bg-surface-2"}`}
             >
               {n}
+              {/* read as "1페이지"; the visible "1" stays the start of the name (WCAG 2.5.3) */}
+              <span className="sr-only">페이지</span>
             </Link>
           </li>
         ))}
