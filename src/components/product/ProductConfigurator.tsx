@@ -1,18 +1,32 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useId, useState } from "react";
+import dynamic from "next/dynamic";
+import { useId, useState, useSyncExternalStore } from "react";
 import { formatWon } from "@/lib/format";
 import { maxQty } from "@/lib/cart";
-import { applyChoice, defaultSelection, findChoice, unitPrice, variantStock } from "@/lib/pricing";
+import { applyChoice, defaultSelection, describeSelection, findChoice, unitPrice, variantStock } from "@/lib/pricing";
 import type { Choice, OptionGroup, Product, Selection } from "@/lib/types";
 import { useCart, useCartUi } from "@/store/cart";
 import { useToast } from "@/store/toast";
 import { QtyStepper } from "../cart/QtyStepper";
 import { ProductPreview } from "../preview/ProductPreview";
+import { hasWebGL } from "../preview/webgl";
 import { WishButton } from "./WishButton";
 
 const LOW_STOCK = 5;
+
+const noSubscribe = () => () => {};
+
+// three.js (~600 KB) is fetched only when someone switches to 3D
+const Keyboard3D = dynamic(() => import("../preview/Keyboard3D"), {
+  ssr: false,
+  loading: () => (
+    <p role="status" className="grid h-full place-items-center text-[14px] text-muted">
+      3D 미리보기를 불러오는 중…
+    </p>
+  ),
+});
 
 /** Korean particle 로/으로 for the word before it ('리니어로', '그린으로', '레일로'). */
 function ro(word: string): string {
@@ -30,6 +44,12 @@ export function ProductConfigurator({ product }: { product: Product }) {
   const openCart = useCartUi((s) => s.setOpen);
   const toast = useToast((s) => s.show);
   const reduce = useReducedMotion();
+  const [view, setView] = useState<"2d" | "3d">("2d");
+  // false on the server and in the first client render, then the browser's real answer
+  const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => false);
+  // 3D only for keyboards, with WebGL, and not for people who asked for less motion
+  const can3d = product.preview === "keyboard" && !reduce && webgl;
+  const show3d = can3d && view === "3d";
 
   const price = unitPrice(product, selection);
   const stock = variantStock(product, selection);
@@ -69,9 +89,40 @@ export function ProductConfigurator({ product }: { product: Product }) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
       {/* preview: sticky beside the options on wide screens */}
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="grid aspect-[4/3] place-items-center rounded-[22px] bg-surface-2 p-6 sm:p-10">
-          <ProductPreview product={product} selection={selection} className="w-full drop-shadow-sm" />
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] bg-surface-2">
+          {show3d ? (
+            <Keyboard3D
+              layout={(findChoice(product, "layout", selection.layout)?.layout ?? "75")}
+              keycap={findChoice(product, "keycap", selection.keycap)?.swatch ?? { base: "#e5e4e0" }}
+              housing={findChoice(product, "housing", selection.housing)?.swatch ?? { base: "#d5d7db" }}
+              lowProfile={selection.switch === "lp-linear"}
+              label={`${product.name} 미리보기: ${describeSelection(product, selection)}`}
+            />
+          ) : (
+            <div className="grid h-full place-items-center p-6 sm:p-10">
+              <ProductPreview product={product} selection={selection} className="w-full drop-shadow-sm" />
+            </div>
+          )}
         </div>
+        {can3d && (
+          <div role="group" aria-label="미리보기 방식" className="mt-3 flex justify-center">
+            <div className="inline-flex rounded-full border border-line-strong bg-surface p-1">
+              {(["2d", "3d"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                  className={`h-9 rounded-full px-4 text-[14px] font-medium transition-colors ${
+                    view === v ? "bg-fg text-white" : "text-muted hover:text-fg"
+                  }`}
+                >
+                  {v === "2d" ? "2D 도면" : "3D로 보기"}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div>
