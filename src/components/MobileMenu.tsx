@@ -39,7 +39,7 @@ export function MobileMenu({ items }: { items: { href: string; label: string }[]
         </div>
         <nav aria-label="주요 메뉴">
           <ul className="px-2 py-2">
-            {[{ href: "/products", label: "전체 상품" }, ...items].map((n) => (
+            {[{ href: "/products", label: "전체 상품" }, ...items, { href: "/faq", label: "자주 묻는 질문" }, { href: "/account", label: "마이페이지" }].map((n) => (
               <li key={n.href}>
                 <Link href={n.href} onClick={close} className="block rounded-xl px-4 py-3.5 text-[17px] hover:bg-surface-2">
                   {n.label}

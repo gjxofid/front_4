@@ -10,6 +10,7 @@ import { useCart, useCartUi } from "@/store/cart";
 import { useToast } from "@/store/toast";
 import { QtyStepper } from "../cart/QtyStepper";
 import { ProductPreview } from "../preview/ProductPreview";
+import { WishButton } from "./WishButton";
 
 const LOW_STOCK = 5;
 
@@ -74,7 +75,10 @@ export function ProductConfigurator({ product }: { product: Product }) {
       </div>
 
       <div>
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight sm:text-[34px]">{product.name}</h1>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight sm:text-[34px]">{product.name}</h1>
+          <WishButton slug={product.slug} name={product.name} />
+        </div>
         <p className="mt-2 text-muted">{product.tagline}</p>
 
         <div className="mt-5 flex items-baseline gap-3">
