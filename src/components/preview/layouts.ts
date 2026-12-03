@@ -52,3 +52,28 @@ export function layoutSize(rows: Row[]): { width: number; height: number } {
 export function keyCount(rows: Row[]): number {
   return rows.reduce((n, r) => n + r.keys.filter(([, k]) => k !== "g").length, 0);
 }
+
+export interface PlacedKey {
+  /** centre of the key, in key units, with the whole board centred on 0,0 */
+  x: number;
+  y: number;
+  width: number;
+  kind: "a" | "m" | "x";
+}
+
+/** Key positions for the 3D model; the same rows the 2D SVG draws. */
+export function placeKeys(rows: Row[]): { keys: PlacedKey[]; width: number; height: number } {
+  const { width, height } = layoutSize(rows);
+  const keys: PlacedKey[] = [];
+  let top = 0;
+  for (const row of rows) {
+    top += row.gapAbove ?? 0;
+    let left = 0;
+    for (const [w, kind] of row.keys) {
+      if (kind !== "g") keys.push({ x: left + w / 2 - width / 2, y: top + 0.5 - height / 2, width: w, kind });
+      left += w;
+    }
+    top += 1;
+  }
+  return { keys, width, height };
+}
