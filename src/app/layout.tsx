@@ -4,12 +4,15 @@ import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Toaster } from "@/components/Toaster";
 import { StoreHydrator } from "@/components/StoreHydrator";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "타건소 — 직접 조합하는 키보드 (가상 쇼핑몰)", template: "%s · 타건소" },
   description: "배열·스위치·키캡을 조합하면 가격과 미리보기가 바로 바뀌는 포트폴리오용 가상 키보드 쇼핑몰입니다.",
   applicationName: "타건소",
+  openGraph: { type: "website", locale: "ko_KR", siteName: "타건소" },
 };
 
 export const viewport: Viewport = {
