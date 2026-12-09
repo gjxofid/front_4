@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SERVER_MODE } from "@/lib/mode";
 
 export function Footer() {
   return (
@@ -18,6 +19,13 @@ export function Footer() {
                   마이페이지
                 </Link>
               </li>
+              {SERVER_MODE && (
+                <li>
+                  <Link href="/admin" className="hover:text-fg">
+                    관리자 화면
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
         </div>

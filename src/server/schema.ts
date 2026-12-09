@@ -2,9 +2,11 @@ import { index, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { authSchema, user } from "../kit/auth/schema";
 import { idColumn, timestamps } from "../kit/db/columns";
 import { orders, paymentsSchema } from "../kit/payments/schema";
+import { rbacSchema } from "../kit/rbac/schema";
 
 export * from "../kit/auth/schema";
 export * from "../kit/payments/schema";
+export * from "../kit/rbac/schema";
 
 /** 배송 정보. 휴대폰 번호는 기존 데모와 같이 가운데를 가려서 저장한다. */
 export const orderShipping = pgTable("order_shipping", {
@@ -33,4 +35,4 @@ export const reviews = pgTable(
   (t) => [uniqueIndex("reviews_user_product_uq").on(t.userId, t.productSlug), index("reviews_product_created_idx").on(t.productSlug, t.createdAt)],
 );
 
-export const schema = { ...authSchema, ...paymentsSchema, orderShipping, reviews };
+export const schema = { ...authSchema, ...paymentsSchema, ...rbacSchema, orderShipping, reviews };

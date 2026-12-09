@@ -78,5 +78,52 @@ check("웹훅: 모르는 결제 200으로 무시", webhook.res.status === 200);
 const csrf = await req("/api/auth/sign-out", { method: "POST", json: {}, cookie: demo.cookie, origin: "https://evil.example" });
 check("다른 Origin 로그아웃 → 403", csrf.res.status === 403);
 
+// ── 관리자 화면 권한 ──────────────────────────────────────────────
+{
+  const { execFileSync } = await import("node:child_process");
+  check("관리자 API 비로그인 401", (await req("/api/admin/overview")).res.status === 401);
+  check("일반 고객 403", (await req("/api/admin/overview", { cookie: demo.cookie })).res.status === 403);
+
+  const viewer = await req("/api/demo-admin", { method: "POST" });
+  const vme = await req("/api/admin/me", { cookie: viewer.cookie });
+  check("데모 관리자 = viewer, 개인정보 가림", vme.body.role === "viewer" && vme.body.masked === true && !vme.body.permissions.includes("orders:cancel"), JSON.stringify(vme.body));
+  const ov = await req("/api/admin/overview?range=90d", { cookie: viewer.cookie });
+  check("개요: KPI·시계열 (90일은 주 단위 13~14칸)", ov.res.status === 200 && ov.body.series.length >= 13 && ov.body.series.length <= 14 && typeof ov.body.kpis.revenue.current === "number", JSON.stringify(ov.body).slice(0, 150));
+  const vlist = await req("/api/admin/customers", { cookie: viewer.cookie });
+  check("viewer는 이름·이메일이 가려져 보임", vlist.body.items.every((c) => c.name.endsWith("**") && c.email.includes("***@")), JSON.stringify(vlist.body.items?.[0]));
+  const vorders = await req("/api/admin/orders?status=PAID", { cookie: viewer.cookie });
+  const target = vorders.body.items?.find((o) => o.orderNumber.startsWith("seed_"));
+  check("주문 목록 상태 필터", vorders.res.status === 200 && vorders.body.items.every((o) => o.status === "PAID"));
+  if (target) {
+    const vd = await req(`/api/admin/orders/${target.orderNumber}`, { cookie: viewer.cookie });
+    check("viewer 주문 상세: 주소 가림", vd.body.shipping?.address.endsWith("***"), JSON.stringify(vd.body.shipping));
+    check("viewer 주문 취소 → 403", (await req(`/api/admin/orders/${target.orderNumber}/cancel`, { method: "POST", json: { reason: "테스트" }, cookie: viewer.cookie })).res.status === 403);
+  }
+  check("viewer 역할 변경 → 403", (await req(`/api/admin/customers/${me.body.user.id}/role`, { method: "PATCH", json: { role: "admin" }, cookie: viewer.cookie })).res.status === 403);
+  check("잘못된 기간 → 422", (await req("/api/admin/overview?range=forever", { cookie: viewer.cookie })).res.status === 422);
+
+  // 진짜 관리자: 가입 → 스크립트로 승격 (API로는 관리자가 될 수 없음)
+  const email = `admin-${Date.now()}@test.invalid`;
+  const signup = await req("/api/auth/sign-up/email", { method: "POST", json: { email, password: "admin-password-1", name: "운영자", role: "admin" } });
+  const pre = await req("/api/admin/me", { cookie: signup.cookie });
+  check("가입할 때 role: admin을 보내도 관리자가 안 됨", pre.res.status === 403);
+  if (process.env.DATABASE_URL) {
+    execFileSync("node", ["--experimental-strip-types", "--no-warnings", "scripts/promote-admin.ts", email], { stdio: "ignore" });
+    const am = await req("/api/admin/me", { cookie: signup.cookie });
+    check("승격 후 관리자, 개인정보 그대로", am.body.role === "admin" && am.body.masked === false);
+    const al = await req("/api/admin/customers?q=demo-", { cookie: signup.cookie });
+    check("관리자는 이메일 원문", al.body.items.some((c) => c.email.startsWith("demo-")), JSON.stringify(al.body.items?.[0]));
+    if (target) {
+      const c = await req(`/api/admin/orders/${target.orderNumber}/cancel`, { method: "POST", json: { reason: "점검 스크립트 취소" }, cookie: signup.cookie });
+      check("관리자 주문 취소 (가상 주문은 DB에서만)", c.body.status === "CANCELED", JSON.stringify(c.body));
+      check("이미 취소된 주문 다시 취소 → 409", (await req(`/api/admin/orders/${target.orderNumber}/cancel`, { method: "POST", json: { reason: "다시" }, cookie: signup.cookie })).res.status === 409);
+    }
+    check("관리자 자기 역할 변경 → 400", (await req(`/api/admin/customers/${am.body && (await req("/api/auth/get-session", { cookie: signup.cookie })).body.user.id}/role`, { method: "PATCH", json: { role: "user" }, cookie: signup.cookie })).res.status === 400);
+    check("viewer 역할 직접 부여 → 400", (await req(`/api/admin/customers/${me.body.user.id}/role`, { method: "PATCH", json: { role: "viewer" }, cookie: signup.cookie })).res.status === 400);
+  } else {
+    console.log("· DATABASE_URL이 없어 관리자 승격 점검은 건너뜀");
+  }
+}
+
 console.log(fail ? `\n실패 ${fail}개` : "\n전부 통과");
 process.exit(fail ? 1 : 0);
