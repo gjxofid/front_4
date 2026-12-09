@@ -13,6 +13,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # 쇼핑 도우미를 규칙 기반 테스트 모델로 켠다 (API 키·비용 없이 UI·스트리밍·E2E 점검)
+      ASSISTANT_TEST_MODEL: "1"
+      ASSISTANT_RATE_LIMIT: "200"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

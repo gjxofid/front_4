@@ -3,6 +3,8 @@ import { Logo } from "./Logo";
 import { CartButton } from "./cart/CartButton";
 import { MobileMenu } from "./MobileMenu";
 import { AccountButton } from "./account/AccountButton";
+import { AssistantButton } from "./assistant/AssistantButton";
+import { ASSISTANT_ENABLED } from "@/lib/mode";
 
 const NAV = [
   { href: "/products?category=keyboard", label: "키보드" },
@@ -35,6 +37,7 @@ export function Header() {
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-1">
+            {ASSISTANT_ENABLED && <AssistantButton />}
             <AccountButton />
             <CartButton />
           </div>
