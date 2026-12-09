@@ -119,8 +119,9 @@ export function PayStep() {
       </section>
 
       {/* 토스 결제위젯이 그려지는 자리 */}
-      <div id="payment-method" className="mt-6" />
-      <div id="agreement" />
+      {/* the widget pads itself, so on phones it runs edge to edge instead of adding our padding on top */}
+      <div id="payment-method" className="-mx-4 mt-6 sm:mx-0" />
+      <div id="agreement" className="-mx-4 sm:mx-0" />
       {!ready && !error && <div className="mt-6 h-64 animate-pulse rounded-[20px] bg-surface-2" aria-hidden="true" />}
 
       {error && (

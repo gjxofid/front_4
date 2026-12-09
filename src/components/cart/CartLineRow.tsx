@@ -6,6 +6,7 @@ import { getProduct } from "@/data/products";
 import { type CartLine, maxQty } from "@/lib/cart";
 import { formatWon } from "@/lib/format";
 import { describeSelection, unitPrice } from "@/lib/pricing";
+import { productHref } from "@/lib/selection-url";
 import { useCart } from "@/store/cart";
 import { ProductPreview } from "../preview/ProductPreview";
 import { QtyStepper } from "./QtyStepper";
@@ -20,7 +21,7 @@ export function CartLineRow({ line, size = "sm", onNavigate }: { line: CartLine;
   return (
     <div className={`flex ${lg ? "gap-5 py-5" : "gap-4 py-4"}`}>
       <Link
-        href={`/products/${p.slug}`}
+        href={productHref(p, line.selection)}
         onClick={onNavigate}
         tabIndex={-1}
         aria-hidden="true"
@@ -29,7 +30,7 @@ export function CartLineRow({ line, size = "sm", onNavigate }: { line: CartLine;
         <ProductPreview decorative product={p} selection={line.selection} className="w-full" />
       </Link>
       <div className="min-w-0 flex-1">
-        <Link href={`/products/${p.slug}`} onClick={onNavigate} className="font-medium leading-snug hover:underline">
+        <Link href={productHref(p, line.selection)} onClick={onNavigate} className="font-medium leading-snug hover:underline">
           {p.name}
         </Link>
         <p className="mt-0.5 text-[13px] leading-snug text-muted">{describeSelection(p, line.selection)}</p>

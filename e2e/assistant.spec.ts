@@ -30,6 +30,15 @@ test("recommends within budget and adds to the cart only when the shopper presse
   await expect(page.getByRole("dialog", { name: /장바구니/ })).toContainText("사일런트 리니어");
 });
 
+test("상세 보기 opens the product with the recommended options chosen", async ({ page }) => {
+  const dialog = page.getByRole("dialog", { name: "쇼핑 도우미" });
+  await dialog.getByRole("button", { name: "15만 원 이하로 조용한 키보드 추천해줘" }).click();
+  await dialog.getByRole("article", { name: "TG-Lite 입문 키보드" }).getByRole("link", { name: "상세 보기" }).click();
+  await expect(page).toHaveURL(/\/products\/tg-lite\?switch=silent-linear$/);
+  await expect(page.getByRole("radio", { name: /사일런트 리니어/ })).toBeChecked();
+  await expect(page.getByRole("button", { name: /담기 · 104,000원/ })).toBeVisible();
+});
+
 test("follow-up questions keep the conversation and the composer sends on Enter", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "쇼핑 도우미" });
   const input = dialog.getByLabel("도우미에게 질문");

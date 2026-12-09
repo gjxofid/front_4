@@ -119,18 +119,18 @@ export function AccountView() {
               <li key={o.id}>
                 <Link
                   href={`/orders/complete?id=${o.id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-line bg-surface px-5 py-4 transition-shadow hover:shadow-card"
+                  className="flex items-center justify-between gap-3 rounded-[18px] border border-line bg-surface px-4 py-4 transition-shadow hover:shadow-card sm:px-5"
                 >
-                  <div className="min-w-0">
-                    <p className="tabular text-[13px] text-muted">
-                      {new Date(o.createdAt).toLocaleDateString("ko-KR")} · {o.id}
-                    </p>
-                    <p className="mt-0.5 font-medium">
+                  {/* left side shrinks and truncates; the price never wraps under it */}
+                  <div className="min-w-0 flex-1">
+                    <p className="tabular text-[13px] text-muted">{new Date(o.createdAt).toLocaleDateString("ko-KR")}</p>
+                    <p className="mt-0.5 font-medium leading-snug">
                       {o.items[0].name}
                       {o.items.length > 1 && <span className="text-muted"> 외 {o.items.length - 1}건</span>}
                     </p>
+                    <p className="tabular mt-0.5 truncate text-[12px] text-muted">{o.id}</p>
                   </div>
-                  <p className="tabular font-semibold">{formatWon(o.totals.total)}</p>
+                  <p className="tabular shrink-0 font-semibold">{formatWon(o.totals.total)}</p>
                 </Link>
               </li>
             ))}
