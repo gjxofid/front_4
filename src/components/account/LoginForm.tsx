@@ -4,16 +4,18 @@ import { Info } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DEFAULT_NICKNAME, NICKNAME_MAX, nicknameError } from "@/lib/account";
+import { SERVER_MODE } from "@/lib/mode";
+import { safeNextPath } from "@/lib/safe-next";
 import { useAccount } from "@/store/account";
-
-/** Only same-site paths: "/account" yes, "//evil.example" or "https://…" no. */
-function safeNext(raw: string | null): string {
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/account";
-}
+import { ServerLoginForm } from "./ServerLoginForm";
 
 export function LoginForm() {
+  return SERVER_MODE ? <ServerLoginForm /> : <DemoLoginForm />;
+}
+
+function DemoLoginForm() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const next = safeNextPath(useSearchParams().get("next"), "/account");
   const user = useAccount((s) => s.user);
   const hydrated = useAccount((s) => s.hydrated);
   const login = useAccount((s) => s.login);

@@ -1,0 +1,13 @@
+{
+  "kitVersion": "0.1.0",
+  "modules": [
+    "validation",
+    "db",
+    "auth",
+    "payments",
+    "upload",
+    "list-query",
+    "api-proxy"
+  ],
+  "copiedAt": "2026-12-09"
+}

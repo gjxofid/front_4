@@ -5,9 +5,12 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { getProduct } from "@/data/products";
 import { formatWon } from "@/lib/format";
+import { SERVER_MODE } from "@/lib/mode";
 import { useAccount } from "@/store/account";
 import { useOrders } from "@/store/orders";
 import { ProductCard } from "../product/ProductCard";
+import { ServerOrderList, useServerOrders } from "../server/ServerOrders";
+import { useSessionUser } from "./useSessionUser";
 
 type Tab = "orders" | "wishlist";
 const TABS: { id: Tab; label: string }[] = [
@@ -16,12 +19,13 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 export function AccountView() {
-  const user = useAccount((s) => s.user);
-  const hydrated = useAccount((s) => s.hydrated);
-  const logout = useAccount((s) => s.logout);
+  const { ready: sessionReady, user, logout } = useSessionUser();
+  const wishHydrated = useAccount((s) => s.hydrated);
+  const hydrated = sessionReady && wishHydrated;
   const wishlist = useAccount((s) => s.wishlist);
   const toggleWish = useAccount((s) => s.toggleWish);
-  const orders = useOrders((s) => s.orders);
+  const demoOrders = useOrders((s) => s.orders);
+  const serverOrders = useServerOrders(SERVER_MODE && user !== null);
   const [tab, setTab] = useState<Tab>("orders");
   const uid = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -32,7 +36,7 @@ export function AccountView() {
     return (
       <div className="mx-auto max-w-md rounded-[24px] border border-line bg-surface px-6 py-14 text-center">
         <h1 className="text-[24px] font-bold">마이페이지</h1>
-        <p className="mt-2 text-muted">주문 내역과 찜 목록을 보려면 데모 계정으로 로그인해 주세요.</p>
+        <p className="mt-2 text-muted">주문 내역과 찜 목록을 보려면 로그인해 주세요.</p>
         <Link
           href="/login?next=/account"
           className="mt-6 inline-flex h-12 items-center rounded-full bg-fg px-6 font-semibold text-white hover:bg-fg/85"
@@ -43,7 +47,8 @@ export function AccountView() {
     );
   }
 
-  const counts: Record<Tab, number> = { orders: orders.length, wishlist: wishlist.length };
+  const orderCount = SERVER_MODE ? (serverOrders.orders?.length ?? 0) : demoOrders.length;
+  const counts: Record<Tab, number> = { orders: orderCount, wishlist: wishlist.length };
   const wished = wishlist.map(getProduct).filter((p) => p !== undefined);
 
   // arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation)
@@ -60,12 +65,12 @@ export function AccountView() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[14px] text-muted">데모 계정</p>
-          <h1 className="text-[28px] font-bold tracking-tight">{user.nickname}님, 반가워요</h1>
+          <p className="text-[14px] text-muted">{user.demo ? "데모 계정" : "내 계정"}</p>
+          <h1 className="text-[28px] font-bold tracking-tight">{user.name}님, 반가워요</h1>
         </div>
         <button
           type="button"
-          onClick={logout}
+          onClick={() => void logout()}
           className="h-10 rounded-full border border-line-strong px-4 text-[14px] hover:bg-surface-2"
         >
           로그아웃
@@ -104,11 +109,13 @@ export function AccountView() {
         tabIndex={0}
         className="pt-6 outline-none"
       >
-        {orders.length === 0 ? (
+        {SERVER_MODE ? (
+          <ServerOrderList state={serverOrders} empty={<Empty icon={<Package size={26} aria-hidden="true" />} text="아직 주문 내역이 없어요." />} />
+        ) : demoOrders.length === 0 ? (
           <Empty icon={<Package size={26} aria-hidden="true" />} text="아직 주문 내역이 없어요." />
         ) : (
           <ul className="space-y-3">
-            {orders.map((o) => (
+            {demoOrders.map((o) => (
               <li key={o.id}>
                 <Link
                   href={`/orders/complete?id=${o.id}`}

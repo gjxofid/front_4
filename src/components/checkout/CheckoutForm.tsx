@@ -20,7 +20,10 @@ import {
   validateOrder,
 } from "@/lib/order";
 import { describeSelection, unitPrice } from "@/lib/pricing";
+import { SERVER_MODE } from "@/lib/mode";
+import { ApiError, apiFetch } from "@/kit/validation/client";
 import { useCart } from "@/store/cart";
+import { useSessionUser } from "../account/useSessionUser";
 import { useOrders } from "@/store/orders";
 import { Totals } from "../cart/Totals";
 
@@ -47,10 +50,13 @@ export function CheckoutForm() {
   const clearCart = useCart((s) => s.clear);
   const addOrder = useOrders((s) => s.add);
 
-  const [form, setForm] = useState<OrderForm>(EMPTY_FORM);
+  const session = useSessionUser();
+  // 서버 모드에서는 결제 수단을 토스 결제 화면에서 고르므로 미리 채워 둔다
+  const [form, setForm] = useState<OrderForm>(SERVER_MODE ? { ...EMPTY_FORM, payment: "card" } : EMPTY_FORM);
   const [errors, setErrors] = useState<OrderErrors>({});
   const [submitted, setSubmitted] = useState(false);
-  const [problem, setProblem] = useState<"stock" | null>(null);
+  const [problem, setProblem] = useState<"stock" | "server" | null>(null);
+  const [serverMessage, setServerMessage] = useState("");
   const [placing, setPlacing] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
   const totals = cartTotals(lines, getProduct);
@@ -62,10 +68,41 @@ export function CheckoutForm() {
     if (submitted) setErrors(validateOrder(next));
   }
 
+  async function submitServer() {
+    const v = validateOrder(form);
+    if (Object.keys(v).length > 0) {
+      setErrors(v);
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
+    setPlacing(true);
+    try {
+      const shipping = { name: form.name, phone: form.phone, address1: form.address1, address2: form.address2, memo: form.memo, agree: form.agree };
+      const created = await apiFetch<{ orderNumber: string }>("/api/orders", {
+        method: "POST",
+        json: { lines: lines.map(({ slug, selection, qty }) => ({ slug, selection, qty })), shipping },
+      });
+      router.push(`/checkout/pay?order=${created.orderNumber}`);
+    } catch (err) {
+      setPlacing(false);
+      if (err instanceof ApiError && err.code === "VALIDATION_FAILED") setErrors(err.firstFieldErrors() as OrderErrors);
+      else if (err instanceof ApiError && err.code === "CONFLICT") setProblem("stock");
+      else {
+        setProblem("server");
+        setServerMessage(err instanceof Error ? err.message : "주문을 만들지 못했어요.");
+      }
+      requestAnimationFrame(() => summaryRef.current?.focus());
+    }
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitted(true);
     setProblem(null);
+    if (SERVER_MODE) {
+      void submitServer();
+      return;
+    }
     const result = placeOrder(lines, getProduct, form, new Date());
     if (result.ok) {
       setPlacing(true);
@@ -80,11 +117,23 @@ export function CheckoutForm() {
     requestAnimationFrame(() => summaryRef.current?.focus());
   }
 
-  if (!hydrated || placing) {
+  if (!hydrated || placing || !session.ready) {
     return (
       <p role="status" className="rounded-[20px] bg-surface-2 px-6 py-16 text-center text-muted">
         {placing ? "주문을 처리하고 있어요…" : "불러오는 중…"}
       </p>
+    );
+  }
+
+  if (SERVER_MODE && !session.user && lines.length > 0) {
+    return (
+      <div className="flex flex-col items-center rounded-[20px] border border-line bg-surface px-6 py-16 text-center">
+        <p className="font-medium">주문하려면 로그인해 주세요</p>
+        <p className="mt-1 text-[14px] text-muted">가입 없이 데모 계정으로도 바로 체험할 수 있어요. 장바구니는 그대로 남아 있어요.</p>
+        <Link href="/login?next=/checkout" className="mt-5 rounded-full bg-fg px-5 py-2.5 text-[15px] text-white hover:bg-fg/85">
+          로그인하고 계속하기
+        </Link>
+      </div>
     );
   }
 
@@ -106,7 +155,8 @@ export function CheckoutForm() {
       <div className="space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft px-5 py-4">
           <p className="text-[14px]">
-            포트폴리오용 가상 주문이에요. <span className="text-muted">아무 정보나 넣어도 괜찮아요.</span>
+            {SERVER_MODE ? "토스페이먼츠 테스트 결제예요. 실제로 돈이 나가지 않아요." : "포트폴리오용 가상 주문이에요."}{" "}
+            <span className="text-muted">아무 정보나 넣어도 괜찮아요.</span>
           </p>
           <button
             type="button"
@@ -129,9 +179,13 @@ export function CheckoutForm() {
           >
             <p className="flex items-center gap-2 font-semibold text-danger">
               <AlertCircle size={18} aria-hidden="true" />
-              {problem === "stock" ? "재고가 바뀌어 주문할 수 없는 상품이 있어요" : `${errorKeys.length}개 항목을 확인해 주세요`}
+              {problem === "stock"
+                ? "재고가 바뀌어 주문할 수 없는 상품이 있어요"
+                : problem === "server"
+                  ? serverMessage
+                  : `${errorKeys.length}개 항목을 확인해 주세요`}
             </p>
-            {problem === "stock" ? (
+            {problem === "server" ? null : problem === "stock" ? (
               <Link href="/cart" className="mt-2 inline-block underline">
                 장바구니에서 수량 확인하기
               </Link>
@@ -205,6 +259,7 @@ export function CheckoutForm() {
           </Field>
         </fieldset>
 
+        {!SERVER_MODE && (
         <fieldset id="field-payment" aria-describedby={errors.payment ? "payment-error" : undefined}>
           <legend className="mb-4 text-lg font-semibold">결제 수단</legend>
           <div className="grid gap-2 sm:grid-cols-3">
@@ -234,6 +289,7 @@ export function CheckoutForm() {
             </p>
           )}
         </fieldset>
+        )}
 
         <div id="field-agree">
           <label className="flex cursor-pointer items-start gap-3">
@@ -246,7 +302,15 @@ export function CheckoutForm() {
               className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
             />
             <span className="text-[15px]">
-              실제 상품이 배송되거나 결제되지 않는 <strong className="font-semibold">가상 주문</strong>이라는 것을 확인했어요.
+              {SERVER_MODE ? (
+                <>
+                  실제 상품이 배송되지 않고, 결제는 <strong className="font-semibold">테스트 결제</strong>라 돈이 나가지 않는다는 것을 확인했어요.
+                </>
+              ) : (
+                <>
+                  실제 상품이 배송되거나 결제되지 않는 <strong className="font-semibold">가상 주문</strong>이라는 것을 확인했어요.
+                </>
+              )}
             </span>
           </label>
           {errors.agree && (
@@ -286,7 +350,7 @@ export function CheckoutForm() {
             type="submit"
             className="mt-5 h-12 w-full rounded-full bg-accent font-semibold text-white transition-colors hover:bg-accent-hover"
           >
-            <span className="tabular">{formatWon(totals.total)}</span> 가상 결제하기
+            <span className="tabular">{formatWon(totals.total)}</span> {SERVER_MODE ? "결제하러 가기" : "가상 결제하기"}
           </button>
           <Link href="/cart" className="mt-3 block text-center text-[14px] text-muted hover:text-fg">
             장바구니로 돌아가기
