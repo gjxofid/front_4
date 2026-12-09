@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { AssistantPanel } from "@/components/assistant/AssistantPanel";
+import { ASSISTANT_ENABLED } from "@/lib/mode";
 import { Toaster } from "@/components/Toaster";
 import { StoreHydrator } from "@/components/StoreHydrator";
 import { SITE_URL } from "@/lib/site";
@@ -38,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <CartDrawer />
+        {ASSISTANT_ENABLED && <AssistantPanel />}
         <Toaster />
         <StoreHydrator />
       </body>

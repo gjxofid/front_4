@@ -48,3 +48,4 @@ next-env.d.ts
 # 개발용 업로드 저장소
 /.uploads
 /public/uploads
+evals/report.md
