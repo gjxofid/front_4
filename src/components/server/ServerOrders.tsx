@@ -36,15 +36,15 @@ export function ServerOrderList({ state, empty }: { state: ServerOrdersState; em
         <li key={o.orderNumber}>
           <Link
             href={o.status === "PENDING" ? `/checkout/pay?order=${o.orderNumber}` : `/orders/complete?order=${o.orderNumber}`}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-line bg-surface px-5 py-4 transition-shadow hover:shadow-card"
+            className="flex items-center justify-between gap-3 rounded-[18px] border border-line bg-surface px-4 py-4 transition-shadow hover:shadow-card sm:px-5"
           >
-            <div className="min-w-0">
-              <p className="tabular text-[13px] text-muted">
-                {new Date(o.createdAt).toLocaleDateString("ko-KR")} · {o.orderNumber}
-              </p>
-              <p className="mt-0.5 font-medium">{o.orderName}</p>
+            {/* left side shrinks and truncates; the status and price never wrap under it */}
+            <div className="min-w-0 flex-1">
+              <p className="tabular text-[13px] text-muted">{new Date(o.createdAt).toLocaleDateString("ko-KR")}</p>
+              <p className="mt-0.5 font-medium leading-snug">{o.orderName}</p>
+              <p className="tabular mt-0.5 truncate text-[12px] text-muted">{o.orderNumber}</p>
             </div>
-            <div className="text-right">
+            <div className="shrink-0 text-right">
               <p className={`text-[13px] ${o.status === "PAID" ? "text-ok" : "text-muted"}`}>{ORDER_STATUS_LABEL[o.status] ?? o.status}</p>
               <p className="tabular font-semibold">{formatWon(o.amount)}</p>
             </div>

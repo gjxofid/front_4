@@ -2,10 +2,12 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
-import { useId, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { formatWon } from "@/lib/format";
 import { maxQty } from "@/lib/cart";
 import { applyChoice, defaultSelection, describeSelection, findChoice, unitPrice, variantStock } from "@/lib/pricing";
+import { selectionFromSearch } from "@/lib/selection-url";
 import type { Choice, OptionGroup, Product, Selection } from "@/lib/types";
 import { useCart, useCartUi } from "@/store/cart";
 import { useToast } from "@/store/toast";
@@ -34,6 +36,24 @@ function ro(word: string): string {
   if (code < 0 || code > 11171) return "로";
   const jong = code % 28;
   return jong === 0 || jong === 8 ? "로" : "으로"; // 8 = ㄹ
+}
+
+/**
+ * Options can arrive in the URL (`?switch=silent-linear&layout=tkl`, from assistant cards and cart lines).
+ * The page is prerendered with the default options, and this small child applies the URL's choices once in
+ * the browser. It sits in its own Suspense boundary so reading the URL doesn't push the whole configurator
+ * out of the static HTML, and it updates the existing state instead of remounting the configurator (a
+ * remount would throw away a click made right after the page loaded).
+ */
+function SelectionFromUrl({ product, onSelection }: { product: Product; onSelection: (s: Selection) => void }) {
+  const query = useSearchParams().toString();
+  const applied = useRef<string | null>(null);
+  useEffect(() => {
+    if (applied.current === query) return;
+    applied.current = query;
+    if (query) onSelection(selectionFromSearch(product, new URLSearchParams(query)));
+  }, [query, product, onSelection]);
+  return null;
 }
 
 export function ProductConfigurator({ product }: { product: Product }) {
@@ -87,6 +107,9 @@ export function ProductConfigurator({ product }: { product: Product }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12">
+      <Suspense fallback={null}>
+        <SelectionFromUrl product={product} onSelection={setSelection} />
+      </Suspense>
       {/* preview: sticky beside the options on wide screens */}
       <div className="lg:sticky lg:top-24 lg:self-start">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] bg-surface-2">

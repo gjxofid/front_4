@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { getProduct } from "@/data/products";
 import type { RecommendationCard as Card } from "@/lib/agent/tools";
+import { productHref } from "@/lib/selection-url";
 import { formatWon } from "@/lib/format";
 import { useCart, useCartUi } from "@/store/cart";
 import { ProductPreview } from "../preview/ProductPreview";
@@ -48,7 +49,7 @@ export function RecommendationCard({ card, onNavigate }: { card: Card; onNavigat
       <p className="mt-2 text-[14px] leading-relaxed">{card.reason}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Link
-          href={`/products/${card.slug}`}
+          href={productHref(product, card.selection)}
           onClick={onNavigate}
           className="grid h-11 place-items-center rounded-full border border-line-strong text-[14px] font-medium hover:bg-surface-2"
         >
