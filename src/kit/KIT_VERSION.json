@@ -4,10 +4,8 @@
     "validation",
     "db",
     "auth",
-    "payments",
-    "upload",
-    "list-query",
-    "api-proxy"
+    "rbac",
+    "stats"
   ],
   "copiedAt": "2026-12-09"
 }

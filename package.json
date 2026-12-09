@@ -13,7 +13,9 @@
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "smoke:server": "node --experimental-strip-types --no-warnings scripts/smoke-server.mjs"
+    "smoke:server": "node --experimental-strip-types --no-warnings scripts/smoke-server.mjs",
+    "seed:demo": "node --experimental-strip-types --no-warnings scripts/seed-demo.ts",
+    "admin:promote": "node --experimental-strip-types --no-warnings scripts/promote-admin.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
@@ -27,6 +29,8 @@
     "postgres": "^4.3.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
     "server-only": "^0.0.1",
     "three": "^0.187.0",
     "zod": "^4.6.7",
