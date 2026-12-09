@@ -1,6 +1,7 @@
 # 타건소 — 직접 조합하는 키보드 (가상 쇼핑몰)
 
-> 프런트엔드 포트폴리오용 **가상 쇼핑몰**입니다. 상품·브랜드는 모두 지어낸 것이며 실제 주문·결제는 되지 않습니다.
+> 프런트엔드 포트폴리오용 **가상 쇼핑몰**입니다. 상품·브랜드는 모두 지어낸 것이며 실제 주문·배송은 되지 않습니다.
+> 서버 모드의 결제는 **토스페이먼츠 테스트 모드**라 돈이 나가지 않습니다.
 
 배열·스위치·키캡·하우징을 고르면 **가격, 재고, 2D/3D 미리보기가 그 자리에서 바뀌는** 키보드 쇼핑몰입니다.
 홈 → 목록 → 상세(옵션 조합) → 장바구니 → 주문서(가상 결제) → 주문 완료 → 마이페이지까지 구매 흐름 전체를 만들었습니다.
@@ -15,9 +16,32 @@
 
 <img src="docs/screens/mobile-detail.png" alt="모바일 상세 페이지: 하단 고정 구매 바" width="260">
 
+## 두 가지 모드
+
+| | 데모 모드 (기본) | 서버 모드 (`DATABASE_URL` 설정 후 빌드) |
+| --- | --- | --- |
+| 로그인 | 닉네임만, 브라우저에 저장 | 이메일·비밀번호 + **가입 없이 데모 계정** (방문자마다 새 계정) |
+| 결제 | 결제 수단 선택만 (가상) | **토스페이먼츠 결제위젯 테스트 결제** → 서버 승인 |
+| 주문 내역 | 이 브라우저에만 | DB, 다른 기기에서도 |
+| 구매 후기 | 없음 | 결제한 상품에만, 사진 3장까지 |
+
+서버 기능은 직접 만든 [backend-kit](https://github.com/gjxofid/backend-kit)의 `auth`·`payments`·`upload` 모듈을 `src/kit`에 복사해 연결했습니다.
+
+**서버 모드에서 지킨 것**
+- 브라우저는 장바구니 구성(상품·옵션·수량)과 배송지만 보내고, **가격·재고·배송비는 서버가 상품 데이터로 다시 계산**합니다. 기존 주문 검증 함수(`lib/order.ts`)를 서버에서 그대로 실행해 화면과 서버의 규칙이 어긋나지 않습니다.
+- 결제 승인 때 토스가 돌려준 금액을 **주문에 저장된 금액과 비교**하고, 다르면 토스에 승인 요청을 보내지 않습니다.
+- 데모 계정 버튼은 공유 계정이 아니라 **방문자마다 새 계정**을 만듭니다(다른 사람의 주문·후기가 섞이지 않게).
+- 후기 사진은 확장자가 아니라 **파일 앞부분 바이트로 실제 이미지인지 확인**합니다. HTML을 png로 바꿔 올리면 거부합니다.
+- 후기에 별점은 없고, 지어낸 예시 후기도 넣지 않았습니다. 처음에는 비어 있습니다.
+
+| 결제 (토스 결제위젯, 테스트 환경) | 후기 쓰기 (가짜 이미지는 거부) |
+| --- | --- |
+| ![결제](docs/screens/server-pay.png) | ![후기](docs/screens/server-review.png) |
+
 ## 기술 스택
 
 Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Zustand · Motion · three.js / React Three Fiber · Vitest · Playwright · GitHub Actions
+서버 모드: Postgres (Drizzle ORM) · Better Auth · 토스페이먼츠 결제위젯 SDK v2 · S3 호환 저장소(R2)
 
 ## 실행
 
@@ -29,6 +53,15 @@ npm test             # 단위 테스트 (Vitest)
 npm run build
 npx playwright install chromium   # 처음 한 번
 npm run e2e          # E2E·접근성 테스트 (빌드 후 실행)
+```
+
+서버 모드로 실행:
+
+```bash
+cp .env.example .env.local   # DATABASE_URL, BETTER_AUTH_SECRET 채우기 (토스 키는 문서 공개 테스트 키가 들어 있음)
+npm run db:migrate
+npm run build && npm start
+npm run smoke:server          # 서버 모드 API 점검 (다른 터미널, BASE=http://localhost:3000)
 ```
 
 배포 주소를 정하면 `NEXT_PUBLIC_SITE_URL`에 넣어 주세요. sitemap·robots·OG 이미지의 절대 주소에 쓰입니다. Vercel에서는 자동으로 잡힙니다.
@@ -90,4 +123,5 @@ PROJECT_BRIEF.md            기획·결정 기록
 
 - 실제 휴대폰에서 3D 미리보기 성능 확인, 필요하면 저사양 기기에서 2D 기본 유지
 - 상품 수 확장(20~30개)과 문구 다듬기
-- 로그인·주문을 Supabase로 옮겨 기기 간 동기화 (인증 로직이 `store/account.ts` 한곳에 모여 있음)
+- 서버 모드 배포: Neon DB 연결, 본인 토스 테스트 키, R2 버킷(후기 사진), 토스 웹훅 등록
+- 찜 목록도 서버에 저장 (지금은 두 모드 모두 브라우저 저장)

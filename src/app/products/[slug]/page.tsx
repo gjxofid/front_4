@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductConfigurator } from "@/components/product/ProductConfigurator";
+import { ProductReviews } from "@/components/server/ProductReviews";
 import { PRODUCTS, getProduct } from "@/data/products";
+import { SERVER_MODE } from "@/lib/mode";
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -64,6 +66,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           </dl>
         </details>
       </section>
+
+      {SERVER_MODE && <ProductReviews slug={product.slug} productName={product.name} />}
     </>
   );
 }

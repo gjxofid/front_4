@@ -6,11 +6,17 @@ import { useSearchParams } from "next/navigation";
 import { getProduct } from "@/data/products";
 import { formatWon } from "@/lib/format";
 import { PAYMENT_METHODS } from "@/lib/order";
+import { SERVER_MODE } from "@/lib/mode";
 import { useOrders } from "@/store/orders";
+import { ServerOrderComplete } from "../server/ServerOrderComplete";
 import { Totals } from "../cart/Totals";
 import { ProductPreview } from "../preview/ProductPreview";
 
 export function OrderComplete() {
+  return SERVER_MODE ? <ServerOrderComplete /> : <DemoOrderComplete />;
+}
+
+function DemoOrderComplete() {
   const id = useSearchParams().get("id");
   const hydrated = useOrders((s) => s.hydrated);
   const order = useOrders((s) => s.orders.find((o) => o.id === id));

@@ -38,3 +38,36 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # 서버 모드: 실제 Postgres + 토스페이먼츠 문서 공개 테스트 키로 빌드하고 API 점검
+  server-mode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: tageonso }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/tageonso
+      BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+      BETTER_AUTH_URL: http://localhost:3400
+      # 토스페이먼츠 문서에 공개된 결제위젯 테스트 키 (실제 결제 없음)
+      TOSS_SECRET_KEY: test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6
+      NEXT_PUBLIC_TOSS_CLIENT_KEY: test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run build
+      - name: Server-mode API smoke test
+        run: |
+          npx next start -p 3400 &
+          npx wait-on -t 60000 http://localhost:3400
+          npm run smoke:server
